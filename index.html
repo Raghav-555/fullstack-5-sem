@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redux Toolkit Lab</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- React 18, ReactDOM, Redux Toolkit, React-Redux, and Babel Standalone CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@reduxjs/toolkit@1.9.7/dist/redux-toolkit.umd.js" crossorigin></script>
+  <script src="https://unpkg.com/react-redux@8.1.3/dist/react-redux.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f1f5f9;
+      --bg-input: #ffffff;
+      --border-color: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      
+      --accent-blue: #4f46e5; /* Royal Indigo */
+      --accent-blue-hover: #4338ca;
+      --accent-green: #059669; /* Emerald Green */
+      --accent-amber: #d97706; /* Warm Amber */
+      --accent-rose: #dc2626;  /* Soft Red */
+      --accent-purple: #7c3aed; /* Soft Violet */
+      
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 1.75rem;
+    }
+
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    @keyframes reRenderPulse {
+      0% { outline: 2px solid var(--accent-amber); }
+      100% { outline: 2px solid transparent; }
+    }
+
+    .rerender-pulse { animation: reRenderPulse 0.8s ease-out; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1.1rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-blue-hover);
+    }
+    
+    .btn-secondary {
+      background: #ffffff;
+      border-color: var(--border-color);
+      color: var(--text-primary);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+    }
+    
+    .btn-success {
+      background: var(--accent-green);
+      color: #ffffff;
+    }
+    
+    .btn-danger {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+    .btn-danger:hover {
+      background: var(--accent-rose);
+      color: #ffffff;
+    }
+
+    .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.775rem; }
+
+    .input, .select {
+      width: 100%;
+      padding: 0.55rem 0.85rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.725rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-blue { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
+    .badge-green { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+    .badge-amber { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .badge-rose { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .badge-gray { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+
+    .render-count-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr 340px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+    .json-viewer {
+      font-family: var(--font-mono);
+      font-size: 0.775rem;
+      background: #0f172a;
+      padding: 1rem;
+      border-radius: 6px;
+      border: 1px solid #1e293b;
+      max-height: 380px;
+      overflow-y: auto;
+      color: #38bdf8;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 480px;
+      padding: 1.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React & Redux Application Script -->
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+    const { Provider, useDispatch, useSelector } = ReactRedux;
+    const { configureStore, createSlice, createEntityAdapter, createAsyncThunk, createSelector } = RTK;
+
+    // --- 1. BOOKS SLICE (Matching Downloaded Classroom Code Data with LocalStorage Persistence) ---
+    const booksAdapter = createEntityAdapter({ selectId: (b) => b.bookno });
+    const initialBooks = [
+      { bookno: 101, title: "Python Programming", price: 450, category: "Programming" },
+      { bookno: 102, title: "React JS", price: 550, category: "Web Development" },
+      { bookno: 103, title: "Java Programming", price: 650, category: "Software Engineering" }
+    ];
+
+    const getPersistedBooks = () => {
+      try {
+        const saved = localStorage.getItem("redux_books_state");
+        if (saved !== null) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {
+        console.error("Error loading persisted books:", e);
+      }
+      return initialBooks;
+    };
+
+    const addBookAsync = createAsyncThunk('books/addBookAsync', async (newBook) => {
+      await new Promise(r => setTimeout(r, 100));
+      return { bookno: Date.now() % 10000, ...newBook };
+    });
+
+    const deleteBookAsync = createAsyncThunk('books/deleteBookAsync', async (bookno) => {
+      await new Promise(r => setTimeout(r, 100));
+      return bookno;
+    });
+
+    const baseInitialState = booksAdapter.getInitialState({
+      status: "idle",
+      searchQuery: "",
+      categoryFilter: "all",
+      sortBy: "bookno",
+      unrelatedCounter: 0
+    });
+
+    const initialState = booksAdapter.setAll(baseInitialState, getPersistedBooks());
+
+    const booksSlice = createSlice({
+      name: "books",
+      initialState,
+      reducers: {
+        setSearchQuery(state, action) { state.searchQuery = action.payload; },
+        setCategoryFilter(state, action) { state.categoryFilter = action.payload; },
+        setSortBy(state, action) { state.sortBy = action.payload; },
+        triggerUnrelatedUpdate(state) { state.unrelatedCounter += 1; },
+        addBook(state, action) {
+          booksAdapter.addOne(state, action.payload);
+        },
+        removeBook(state, action) {
+          booksAdapter.removeOne(state, action.payload);
+        },
+        resetToDefaultBooks(state) {
+          localStorage.removeItem("redux_books_state");
+          booksAdapter.setAll(state, initialBooks);
+        }
+      },
+      extraReducers: (builder) => {
+        builder
+          .addCase(addBookAsync.fulfilled, (state, action) => {
+            booksAdapter.addOne(state, action.payload);
+          })
+          .addCase(deleteBookAsync.fulfilled, (state, action) => {
+            booksAdapter.removeOne(state, action.payload);
+          });
+      }
+    });
+
+    const {
+      setSearchQuery,
+      setCategoryFilter,
+      setSortBy,
+      triggerUnrelatedUpdate,
+      addBook,
+      removeBook,
+      resetToDefaultBooks
+    } = booksSlice.actions;
+    const booksSelectors = booksAdapter.getSelectors((state) => state.books);
+
+    // --- 2. PERFORMANCE LOG SLICE ---
+    const perfSlice = createSlice({
+      name: 'performance',
+      initialState: { isMemoizedMode: true, logs: [] },
+      reducers: {
+        toggleMemoizedMode(state) { state.isMemoizedMode = !state.isMemoizedMode; },
+        recordLog(state, action) {
+          state.logs.unshift({ id: Date.now(), ...action.payload });
+          if (state.logs.length > 15) state.logs.pop();
+        }
+      }
+    });
+
+    const { toggleMemoizedMode, recordLog } = perfSlice.actions;
+
+    // --- 3. REDUX STORE WITH LOCALSTORAGE SUBSCRIPTION ---
+    const store = configureStore({
+      reducer: {
+        books: booksSlice.reducer,
+        performance: perfSlice.reducer
+      }
+    });
+
+    // Auto-save to localStorage whenever books state changes
+    store.subscribe(() => {
+      try {
+        const state = store.getState();
+        const booksList = booksSelectors.selectAll(state);
+        localStorage.setItem("redux_books_state", JSON.stringify(booksList));
+      } catch (e) {}
+    });
+
+    // --- 4. SELECTORS (Unmemoized vs Reselect Memoized) ---
+    const selectFilteredBooksUnmemoized = (state) => {
+      const books = booksSelectors.selectAll(state);
+      const search = state.books.searchQuery.toLowerCase();
+      const cat = state.books.categoryFilter;
+      const sort = state.books.sortBy;
+
+      let sum = 0; for (let i = 0; i < 4000; i++) sum += Math.sqrt(i);
+
+      let result = books.filter(b => {
+        const matchSearch = !search || b.title.toLowerCase().includes(search) || String(b.bookno).includes(search);
+        const matchCat = cat === 'all' || b.category === cat;
+        return matchSearch && matchCat;
+      });
+
+      if (sort === 'price') result.sort((a, b) => a.price - b.price);
+      else if (sort === 'title') result.sort((a, b) => a.title.localeCompare(b.title));
+      else result.sort((a, b) => a.bookno - b.bookno);
+
+      return result;
+    };
+
+    const selectFilteredBooksMemoized = createSelector(
+      [
+        booksSelectors.selectAll,
+        (state) => state.books.searchQuery,
+        (state) => state.books.categoryFilter,
+        (state) => state.books.sortBy
+      ],
+      (books, searchQuery, categoryFilter, sortBy) => {
+        const search = searchQuery.toLowerCase();
+        let sum = 0; for (let i = 0; i < 4000; i++) sum += Math.sqrt(i);
+
+        let result = books.filter(b => {
+          const matchSearch = !search || b.title.toLowerCase().includes(search) || String(b.bookno).includes(search);
+          const matchCat = categoryFilter === 'all' || b.category === categoryFilter;
+          return matchSearch && matchCat;
+        });
+
+        if (sortBy === 'price') result.sort((a, b) => a.price - b.price);
+        else if (sortBy === 'title') result.sort((a, b) => a.title.localeCompare(b.title));
+        else result.sort((a, b) => a.bookno - b.bookno);
+
+        return result;
+      }
+    );
+
+    // --- 5. COMPONENTS FROM YOUR DRIVE CODE ---
+
+    // Books1 Component
+    const Books1 = () => {
+      const books = useSelector(booksSelectors.selectAll);
+      const [show, setShow] = useState(false);
+      const renderCountRef = useRef(0);
+      renderCountRef.current += 1;
+
+      return (
+        <div className="card" style={{ borderLeft: '4px solid var(--accent-blue)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+            <h3 style={{ fontSize: '0.95rem', fontWeight: 600 }}>Books1 Component (Redux State)</h3>
+            <span className="render-count-badge">Renders: {renderCountRef.current}</span>
+          </div>
+          <button onClick={() => setShow(!show)} className="btn btn-sm btn-primary" style={{ marginBottom: '0.5rem' }}>
+            {show ? "Hide Books" : "Show Books"}
+          </button>
+          {show && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+              {books.map(b => (
+                <div key={b.bookno} style={{ background: 'var(--bg-main)', padding: '0.35rem 0.5rem', borderRadius: '4px', fontSize: '0.8rem', display: 'flex', justifyContent: 'space-between' }}>
+                  <span><strong>#{b.bookno}</strong> {b.title}</span>
+                  <span className="badge badge-green">₹{b.price}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    // Books2 Component
+    const Books2 = () => {
+      const books = useSelector(booksSelectors.selectAll);
+      const [show, setShow] = useState(false);
+      const renderCountRef = useRef(0);
+      renderCountRef.current += 1;
+
+      return (
+        <div className="card" style={{ borderLeft: '4px solid var(--accent-green)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+            <h3 style={{ fontSize: '0.95rem', fontWeight: 600 }}>Books2 Component (Zero Prop Drilling)</h3>
+            <span className="render-count-badge">Renders: {renderCountRef.current}</span>
+          </div>
+          <button onClick={() => setShow(!show)} className="btn btn-sm btn-success" style={{ marginBottom: '0.5rem' }}>
+            {show ? "Hide Books" : "Show Books"}
+          </button>
+          {show && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+              {books.map(b => (
+                <div key={b.bookno} style={{ background: 'var(--bg-main)', padding: '0.35rem 0.5rem', borderRadius: '4px', fontSize: '0.8rem', display: 'flex', justifyContent: 'space-between' }}>
+                  <span><strong>#{b.bookno}</strong> {b.title}</span>
+                  <span className="badge badge-amber">₹{b.price}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    // BookCard with React.memo
+    const BookCard = React.memo(({ book }) => {
+      const dispatch = useDispatch();
+      const renderCountRef = useRef(0);
+      renderCountRef.current += 1;
+
+      const [pulse, setPulse] = useState('');
+      useEffect(() => {
+        setPulse('rerender-pulse');
+        const timer = setTimeout(() => setPulse(''), 800);
+        return () => clearTimeout(timer);
+      }, [renderCountRef.current]);
+
+      return (
+        <div className={`card ${pulse}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.2rem' }}>
+              <span className="badge badge-blue">#{book.bookno}</span>
+              <h3 style={{ fontSize: '0.95rem', fontWeight: 600 }}>{book.title}</h3>
+              <span className="badge badge-gray">{book.category || 'General'}</span>
+            </div>
+            <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Price: <strong style={{ color: 'var(--accent-green)' }}>₹{book.price}</strong></div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <span className="render-count-badge">Renders: {renderCountRef.current}</span>
+            <button onClick={() => dispatch(removeBook(book.bookno))} className="btn btn-sm btn-danger">Delete</button>
+          </div>
+        </div>
+      );
+    });
+
+    // App Header
+    const Header = () => {
+      const dispatch = useDispatch();
+      const isMemoizedMode = useSelector((state) => state.performance.isMemoizedMode);
+
+      return (
+        <header className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', borderLeft: '4px solid var(--accent-blue)' }}>
+          <div>
+            <h1 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Redux Toolkit Lab</h1>
+            <p style={{ fontSize: '0.825rem', color: 'var(--text-secondary)' }}>Centralized Books State • Redux Toolkit Slices • Selector Optimization</p>
+          </div>
+          <button
+            onClick={() => dispatch(toggleMemoizedMode())}
+            className={`btn ${isMemoizedMode ? 'btn-success' : 'btn-secondary'}`}
+          >
+            {isMemoizedMode ? '⚡ Selector Mode: MEMOIZED (Reselect)' : '⚠️ Selector Mode: UNMEMOIZED'}
+          </button>
+        </header>
+      );
+    };
+
+    // Main App
+    const MainApp = () => {
+      const dispatch = useDispatch();
+      const isMemoizedMode = useSelector((state) => state.performance.isMemoizedMode);
+      const perfLogs = useSelector((state) => state.performance.logs);
+      const booksState = useSelector((state) => state.books);
+
+      const [title, setTitle] = useState('');
+      const [price, setPrice] = useState('');
+      const [category, setCategory] = useState('Programming');
+      const [showModal, setShowModal] = useState(false);
+
+      // Measure selector execution time
+      const t0 = performance.now();
+      const filteredBooks = useSelector(isMemoizedMode ? selectFilteredBooksMemoized : selectFilteredBooksUnmemoized);
+      const durationMs = performance.now() - t0;
+
+      useEffect(() => {
+        dispatch(recordLog({
+          type: isMemoizedMode ? 'MEMOIZED' : 'UNMEMOIZED',
+          duration: durationMs.toFixed(2),
+          time: new Date().toLocaleTimeString()
+        }));
+      }, [isMemoizedMode, filteredBooks.length, booksState.unrelatedCounter, dispatch]);
+
+      const handleAddBook = (e) => {
+        e.preventDefault();
+        if (!title || !price) return;
+        const newBookObj = {
+          bookno: Math.floor(Math.random() * 9000) + 1000,
+          title,
+          price: Number(price),
+          category
+        };
+        dispatch(addBook(newBookObj));
+        setShowModal(false);
+        setTitle(''); setPrice('');
+      };
+
+      return (
+        <div className="app-container">
+          <Header />
+
+          {/* Metrics summary */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+            <div className="card" style={{ padding: '0.8rem 1rem' }}>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Normalized Book Entities</span>
+              <div style={{ fontSize: '1.2rem', fontWeight: 700 }}>{booksSelectors.selectTotal({ books: booksState })} Books</div>
+            </div>
+            <div className="card" style={{ padding: '0.8rem 1rem' }}>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Selector Compute Duration</span>
+              <div style={{ fontSize: '1.2rem', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>{durationMs.toFixed(2)} ms</div>
+            </div>
+          </div>
+
+          <div className="dashboard-grid">
+            {/* Left Column: Drive Experiment Components (Books1 & Books2) */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Classroom Experiment Drive Components</div>
+              <Books1 />
+              <Books2 />
+            </div>
+
+            {/* Center Feed */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div className="card" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+                <input
+                  type="text"
+                  placeholder="Search books by title or #id..."
+                  value={booksState.searchQuery}
+                  onChange={(e) => dispatch(setSearchQuery(e.target.value))}
+                  className="input"
+                  style={{ maxWidth: '240px' }}
+                />
+                <div style={{ display: 'flex', gap: '0.4rem' }}>
+                  <button onClick={() => dispatch(triggerUnrelatedUpdate())} className="btn btn-sm btn-secondary" title="Trigger unrelated action to demonstrate memoization">⚡ Unrelated Redux Action</button>
+                  <button onClick={() => setShowModal(true)} className="btn btn-sm btn-primary">+ Add Book</button>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                {filteredBooks.map(book => (
+                  <BookCard key={book.bookno} book={book} />
+                ))}
+              </div>
+            </div>
+
+            {/* Right Column: Performance & State Inspector */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div className="card">
+                <div className="card-title">📊 Reselect Performance Logs</div>
+                <div style={{ maxHeight: '180px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                  {perfLogs.map(l => (
+                    <div key={l.id} style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', display: 'flex', justifyContent: 'space-between', padding: '0.2rem 0.4rem', background: 'var(--bg-main)', borderRadius: '4px' }}>
+                      <span className={`badge ${l.type === 'MEMOIZED' ? 'badge-green' : 'badge-amber'}`}>{l.type}</span>
+                      <span>{l.duration} ms</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="card">
+                <div className="card-title">📦 Normalized State Tree</div>
+                <div className="json-viewer">
+                  <pre>{JSON.stringify({ ids: booksState.ids, entitiesCount: Object.keys(booksState.entities).length, entities: booksState.entities }, null, 2)}</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Modal */}
+          {showModal && (
+            <div className="modal-overlay" onClick={() => setShowModal(false)}>
+              <div className="modal-content" onClick={e => e.stopPropagation()}>
+                <h2 style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>Add New Book (Async Thunk)</h2>
+                <form onSubmit={handleAddBook} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                  <input type="text" placeholder="Book Title" required value={title} onChange={e => setTitle(e.target.value)} className="input" />
+                  <input type="number" placeholder="Price (₹)" required value={price} onChange={e => setPrice(e.target.value)} className="input" />
+                  <select value={category} onChange={e => setCategory(e.target.value)} className="select">
+                    <option value="Programming">Programming</option>
+                    <option value="Web Development">Web Development</option>
+                    <option value="Software Engineering">Software Engineering</option>
+                  </select>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+                    <button type="button" onClick={() => setShowModal(false)} className="btn btn-secondary">Cancel</button>
+                    <button type="submit" className="btn btn-primary">Add Book</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      <Provider store={store}>
+        <MainApp />
+      </Provider>
+    );
+  </script>
+</body>
+</html>
