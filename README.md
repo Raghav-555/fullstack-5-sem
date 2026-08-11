@@ -4,19 +4,6 @@ An end-to-end, high-performance React application demonstrating **Centralized St
 
 ---
 
-## 📑 Table of Contents
-
-- [Project Overview](#-project-overview)
-- [Key Features](#-key-features)
-- [Project Architecture](#-project-architecture)
-- [Core Code Implementation](#-core-code-implementation)
-- [Classroom Experiment Objectives](#-classroom-experiment-objectives)
-- [Local Setup & Running](#-local-setup--running)
-- [Push to GitHub](#-push-to-github)
-- [Deploy to Vercel](#-deploy-to-vercel)
-
----
-
 ## 🎯 Project Overview
 
 In complex frontend applications, managing state across deeply nested components leads to tight coupling, prop drilling, and unnecessary re-renders. 
@@ -33,34 +20,6 @@ This repository implements a **Centralized Redux Store** acting as a single sour
 4. **LocalStorage Persistence**: Auto-saves state mutations so added or deleted items remain saved across page refreshes.
 5. **Component Render Badges**: Includes visual render counters (`Renders: N`) to verify component update behavior.
 6. **Zero-Install Standalone Option**: Includes a self-contained `index.html` file that can be opened directly in any web browser without Node.js installation.
-
----
-
-## 📂 Project Architecture
-
-```
-redux-lab/
-├── index.html                   # Standalone browser executable & Vite HTML root
-├── package.json                 # Node dependencies & build scripts
-├── vite.config.js               # Vite development server configuration
-├── vercel.json                  # Vercel deployment route rewrite config
-├── README.md                    # Project documentation
-└── src/
-    ├── main.jsx                 # React root & Redux Provider initialization
-    ├── App.jsx                  # Main dashboard layout
-    ├── index.css                # Clean, crisp light theme styles
-    ├── app/
-    │   └── store.js             # Redux store configuration & LocalStorage subscription
-    ├── features/
-    │   └── books/
-    │       ├── booksSlice.js    # Redux slice with initial books data ([101, 102, 103])
-    │       └── selectors.js     # Reselect memoized selector functions
-    └── components/
-        ├── Books1.jsx           # Component 1 reading global books state
-        ├── Books2.jsx           # Component 2 reading global books state (Zero Prop Drilling)
-        ├── StateInspector.jsx   # Live Redux Normalized State Tree inspector
-        └── PerformancePanel.jsx # Reselect compute duration log monitor
-```
 
 ---
 
@@ -180,30 +139,3 @@ npm install
 # 2. Start local server
 npm run dev
 ```
-
----
-
-## 📤 Push to GitHub
-
-1. Create a new repository on [GitHub](https://github.com/new) named `redux-lab`.
-2. Open terminal in the project directory:
-   ```bash
-   git remote add origin https://github.com/YOUR_USERNAME/redux-lab.git
-   git branch -M main
-   git push -u origin main
-   ```
-
----
-
-## 🌐 Deploy to Vercel
-
-1. Log in to [Vercel](https://vercel.com).
-2. Click **"Add New..."** → **"Project"**.
-3. Import your **`redux-lab`** GitHub repository.
-4. Click **Deploy**. Vercel will automatically build and publish your site!
-
----
-
-## 📄 License
-
-Distributed under the MIT License.
